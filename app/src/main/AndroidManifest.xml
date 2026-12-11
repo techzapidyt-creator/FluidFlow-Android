@@ -19,7 +19,6 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|density"
             android:exported="true"
             android:resizeableActivity="true"
-            android:screenOrientation="fullSensor"
             android:theme="@style/Theme.FluidFlow">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

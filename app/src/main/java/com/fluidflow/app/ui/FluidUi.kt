@@ -18,6 +18,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.fluidflow.app.interaction.FluidInteractionController
 import com.fluidflow.app.interaction.InteractionState
+import java.util.Locale
 import kotlin.math.roundToInt
 
 /**
@@ -247,10 +248,11 @@ class FluidUi(context: Context) {
         )
 
         val sensitivityBar = makeSeekBar(initial = DEFAULT_SENSITIVITY_FRACTION) { fraction ->
-            sensitivityValue.text = String.format("%.1fx", sensitivityFor(fraction))
+            sensitivityValue.text = String.format(Locale.US, "%.1fx", sensitivityFor(fraction))
             onSensitivityChanged?.invoke(fraction)
         }
-        sensitivityValue.text = String.format("%.1fx", sensitivityFor(DEFAULT_SENSITIVITY_FRACTION))
+        sensitivityValue.text =
+            String.format(Locale.US, "%.1fx", sensitivityFor(DEFAULT_SENSITIVITY_FRACTION))
         controlsCard.addView(sensitivityBar, sliderParams())
 
         val resetButton = makeButton("Reset canvas", "Clear all fluid from the canvas").apply {

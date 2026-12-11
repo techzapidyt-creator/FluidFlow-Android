@@ -8,11 +8,18 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: android-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
-    name: Build and test
+    name: Build, test and package FluidFlow
     runs-on: ubuntu-latest
     timeout-minutes: 40
+
+    env:
+      APK_PATH: app/build/outputs/apk/debug/app-debug.apk
 
     steps:
       - name: Checkout repository
@@ -43,17 +50,49 @@ jobs:
       - name: Run unit tests
         run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
 
-      - name: Verify APK exists
+      - name: Run Android lint
+        run: ./gradlew --no-daemon --stacktrace lintDebug
+
+      - name: Publish test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            app/build/reports/tests/**
+            app/build/reports/lint-results-debug.html
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Verify APK exists and is valid
         run: |
-          APK="app/build/outputs/apk/debug/app-debug.apk"
-          if [ ! -s "$APK" ]; then
-            echo "::error::APK not found or empty at $APK"
+          set -e
+          if [ ! -f "$APK_PATH" ]; then
+            echo "::error::APK missing at $APK_PATH"
             exit 1
           fi
-          ls -lh "$APK"
-          echo "APK verified at $APK"
+          SIZE=$(stat -c%s "$APK_PATH")
+          if [ "$SIZE" -lt 10000 ]; then
+            echo "::error::APK at $APK_PATH is suspiciously small ($SIZE bytes)"
+            exit 1
+          fi
+          ls -lh "$APK_PATH"
 
-      - name: Upload debug APK
+          # Fail if the artifact is not our application package.
+          BUILD_TOOLS=$(find "$ANDROID_HOME/build-tools" -name aapt2 -type f | sort -V | tail -1)
+          echo "Using $BUILD_TOOLS"
+          BADGING=$("$BUILD_TOOLS" dump badging "$APK_PATH")
+          echo "$BADGING" | head -5
+          if ! echo "$BADGING" | grep -q "package: name='com.fluidflow.app'"; then
+            echo "::error::APK package name is not com.fluidflow.app"
+            exit 1
+          fi
+
+          APK_SIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          "$APK_SIGNER" verify --print-certs "$APK_PATH"
+          echo "APK verified: $(echo "$BADGING" | head -1)"
+
+      - name: Upload FluidFlow debug APK
         uses: actions/upload-artifact@v4
         with:
           name: FluidFlow-debug-apk
@@ -69,5 +108,6 @@ jobs:
           path: |
             **/build/reports/**
             **/build/outputs/logs/**
+            **/build/test-results/**
           retention-days: 7
           if-no-files-found: ignore
