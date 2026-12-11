@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FluidFlow</string>
+    <string name="canvas_description">Fluid simulation canvas. Drag your finger to paint with fluid.</string>
+    <string name="palette_description">Color palette</string>
+    <string name="brush_size_label">Brush size</string>
+    <string name="sensitivity_label">Touch sensitivity</string>
+    <string name="reset_label">Reset</string>
+    <string name="pause_label">Pause</string>
+    <string name="resume_label">Resume</string>
+    <string name="settings_label">Show settings</string>
+    <string name="hide_settings_label">Hide settings</string>
+</resources>
