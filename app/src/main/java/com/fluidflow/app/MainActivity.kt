@@ -14,13 +14,12 @@ import com.fluidflow.app.ui.FluidUi
 
 /**
  * Single full-screen activity: the fluid canvas is drawn by
- * [FluidSurfaceView] and the controls live in a [FluidUi] overlay.
+ * [FluidSurfaceView] and the overlay in [FluidUi] adds only a back button.
  */
 class MainActivity : Activity() {
 
     private lateinit var surfaceView: FluidSurfaceView
     private lateinit var ui: FluidUi
-    private var paused = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,21 +60,17 @@ class MainActivity : Activity() {
     }
 
     private fun wireControls() {
-        surfaceView.setBrushColor(FluidUi.defaultColor)
         surfaceView.setBrushRadius(FluidUi.brushRadiusFor(FluidUi.DEFAULT_BRUSH_FRACTION))
         surfaceView.setSensitivity(FluidUi.sensitivityFor(FluidUi.DEFAULT_SENSITIVITY_FRACTION))
 
         ui.onColorSelected = { color -> surfaceView.setBrushColor(color) }
+        ui.onAutoColor = { surfaceView.setAutoColor() }
         ui.onBrushSizeChanged = { fraction -> surfaceView.setBrushRadius(FluidUi.brushRadiusFor(fraction)) }
         ui.onSensitivityChanged = { fraction ->
             surfaceView.setSensitivity(FluidUi.sensitivityFor(fraction))
         }
         ui.onReset = { surfaceView.resetCanvas() }
-        ui.onPauseToggled = {
-            paused = !paused
-            surfaceView.setPaused(paused)
-            ui.setPaused(paused)
-        }
+        ui.onExit = { finish() }
         surfaceView.onInteractionStateChanged = { state -> ui.setInteractionState(state) }
     }
 

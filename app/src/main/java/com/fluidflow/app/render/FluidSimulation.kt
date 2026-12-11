@@ -90,7 +90,7 @@ internal class FluidSimulation {
         if (!isReady) return
         val safeRadius = max(radius, 1e-4f)
         val luminance = color[0] * 0.2126f + color[1] * 0.7152f + color[2] * 0.0722f
-        val dyeStrength = 0.06f + 0.16f * luminance
+        val dyeStrength = 0.10f + 0.20f * luminance
 
         // Velocity field.
         splatProgram.use()

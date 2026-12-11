@@ -218,15 +218,15 @@ uniform sampler2D uTexture;
 void main() {
     vec3 dye = texture(uTexture, vUv).rgb;
     // Soft filmic roll-off keeps bright trails from clipping to white.
-    dye = 1.0 - exp(-dye * 1.45);
+    dye = 1.0 - exp(-dye * 1.25);
 
     vec2 centered = vUv - 0.5;
-    float vignette = 1.0 - dot(centered * 1.05, centered * 1.05) * 1.15;
+    float vignette = 1.0 - dot(centered * 1.05, centered * 1.05) * 0.95;
     vignette = clamp(vignette, 0.0, 1.0);
 
     vec3 background = mix(
-        vec3(0.012, 0.016, 0.026),
-        vec3(0.035, 0.048, 0.070),
+        vec3(0.010, 0.013, 0.022),
+        vec3(0.030, 0.040, 0.060),
         smoothstep(0.0, 1.0, vUv.y)
     );
 
