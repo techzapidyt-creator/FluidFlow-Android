@@ -23,22 +23,23 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4.0.4
 
       - name: Install Android SDK packages
         run: |
+          sdkmanager --version
           sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Gradle validation
@@ -55,7 +56,7 @@ jobs:
 
       - name: Publish test report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-reports
           path: |
@@ -93,7 +94,7 @@ jobs:
           echo "APK verified: $(echo "$BADGING" | head -1)"
 
       - name: Upload FluidFlow debug APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: FluidFlow-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
@@ -102,7 +103,7 @@ jobs:
 
       - name: Upload build logs on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: build-logs
           path: |
@@ -110,4 +111,55 @@ jobs:
             **/build/outputs/logs/**
             **/build/test-results/**
           retention-days: 7
+          if-no-files-found: ignore
+
+  emulator-smoke:
+    name: Emulator smoke test (install and launch)
+    runs-on: ubuntu-latest
+    needs: build
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download FluidFlow debug APK
+        uses: actions/download-artifact@v8
+        with:
+          name: FluidFlow-debug-apk
+          path: apk
+
+      - name: Enable KVM for the emulator
+        run: |
+          if [ ! -e /dev/kvm ]; then
+            echo "::error::/dev/kvm is not present, the emulator cannot run with hardware acceleration"
+            exit 1
+          fi
+          sudo chmod 666 /dev/kvm || true
+          echo "KVM is available"
+
+      - name: Install and launch APK on the emulator
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash scripts/emulator-smoke-test.sh apk/app-debug.apk
+
+      - name: Upload smoke test logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: emulator-smoke-logs
+          path: smoke-logs/**
+          retention-days: 14
           if-no-files-found: ignore
