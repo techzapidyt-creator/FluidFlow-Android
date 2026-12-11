@@ -27,11 +27,8 @@ internal object FluidConfig {
     /** Largest frame delta used for one simulation step, in seconds. */
     const val MAX_DT = 1f / 30f
 
-    /** Converts finger speed into simulation velocity. */
-    const val VELOCITY_SCALE = 1.35f
-
-    /** Clamp for a single injected velocity sample (texture units per second). */
-    const val MAX_SPLAT_VELOCITY = 6.0f
+    /** Clamp for a single injected velocity sample (texels per second). */
+    const val MAX_SPLAT_VELOCITY = 220.0f
 
     /** Base dye radius in UV units for the smallest brush. */
     const val MIN_SPLAT_RADIUS = 0.006f

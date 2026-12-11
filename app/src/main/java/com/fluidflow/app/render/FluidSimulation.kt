@@ -62,6 +62,10 @@ internal class FluidSimulation {
         dye.resize(dyeWidth, dyeHeight)
 
         isReady = true
+        // Fresh textures contain undefined data; start from a clean, dark canvas.
+        clearVelocity()
+        dye.read.clear()
+        dye.write.clear()
         Log.i(TAG, "Simulation ready: velocity ${simWidth}x$simHeight, dye ${dyeWidth}x$dyeHeight")
     }
 
@@ -86,7 +90,7 @@ internal class FluidSimulation {
         if (!isReady) return
         val safeRadius = max(radius, 1e-4f)
         val luminance = color[0] * 0.2126f + color[1] * 0.7152f + color[2] * 0.0722f
-        val dyeStrength = 0.22f + 0.78f * luminance
+        val dyeStrength = 0.04f + 0.09f * luminance
 
         // Velocity field.
         splatProgram.use()

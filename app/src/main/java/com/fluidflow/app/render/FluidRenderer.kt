@@ -71,6 +71,8 @@ internal class FluidRenderer : GLSurfaceView.Renderer {
         GLES30.glDisable(GLES30.GL_DEPTH_TEST)
         GLES30.glDisable(GLES30.GL_CULL_FACE)
         lastFrameNanos = 0L
+        // A fresh context must never inherit a running pointer state.
+        inputActive = false
 
         val version = GLES30.glGetString(GLES30.GL_VERSION)
         val halfFloat = GLES30.glGetString(GLES30.GL_EXTENSIONS)
